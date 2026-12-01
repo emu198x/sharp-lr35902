@@ -7,6 +7,18 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.2.0] - 2026-12-01
+
+### Added
+
+- Expose the CPU's pre-update increment and decrement address during the
+  affected M-cycle so the DMG board can model OAM corruption.
+
+### Changed
+
+- Exhaustive `Sm83` struct literals need the new `idu_addr` field. The
+  serialized CPU layout remains compatible.
+
 ## 0.1.0
 
 ### Added
@@ -15,7 +27,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   `sharp-lr35902`, versioned with the Emu198x suite and unpublished; the entries
   below are from that name.
 
-## [0.2.0](https://github.com/emu198x/emu198x/releases/tag/sharp-lr35902-v0.2.0) - 2026-06-04
+## [Legacy sharp-lr35902 0.2.0](https://github.com/emu198x/emu198x/releases/tag/sharp-lr35902-v0.2.0) - 2026-06-04
 
 ### Other
 
