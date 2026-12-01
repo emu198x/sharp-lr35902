@@ -80,6 +80,7 @@ impl Sm83 {
             1 => {
                 let addr = self.hl();
                 self.schedule_write(addr, self.a);
+                self.idu_addr = Some(addr);
                 let new_hl = if self.opcode == 0x22 {
                     addr.wrapping_add(1)
                 } else {
@@ -98,6 +99,7 @@ impl Sm83 {
             1 => {
                 let addr = self.hl();
                 self.schedule_read(addr);
+                self.idu_addr = Some(addr);
                 let new_hl = if self.opcode == 0x2A {
                     addr.wrapping_add(1)
                 } else {
@@ -352,6 +354,7 @@ impl Sm83 {
         match self.m_cycle {
             1 => {
                 self.sp = self.hl();
+                self.idu_addr = Some(self.sp);
                 self.schedule_internal();
                 self.m_cycle = 2;
             }

@@ -50,6 +50,7 @@ impl Sm83 {
         // the machine sees the strobe in the gap between the asserting
         // tick and this one, never longer.
         self.int_ack = false;
+        self.idu_addr = None;
 
         if self.stopped {
             self.schedule_internal();
@@ -150,6 +151,7 @@ impl Sm83 {
     fn interrupt_dispatch(&mut self) {
         match self.m_cycle {
             1 => {
+                self.idu_addr = Some(self.sp);
                 self.schedule_internal();
                 self.m_cycle = 2;
             }
@@ -568,6 +570,30 @@ mod tests {
         bus.step(&mut cpu);
         assert_eq!(cpu.pc, 0x0101, "no dispatch — opcode runs as usual");
         assert!(!cpu.dispatching);
+    }
+
+    #[test]
+    fn idu_address_reports_pre_update_value_and_overlaps_memory_access() {
+        // LD DE,$FE00; INC DE; DEC DE; LD HL,$FEFF; LD A,(HL+); LD (HL-),A.
+        let (mut cpu, mut bus) = boot(&[0x11, 0, 0xfe, 0x13, 0x1b, 0x21, 0xff, 0xfe, 0x2a, 0x32]);
+        bus.run(&mut cpu, 4);
+        assert_eq!(cpu.idu_addr, Some(0xfe00));
+        assert!(!cpu.mreq);
+        bus.step(&mut cpu);
+        assert_eq!(cpu.idu_addr, None);
+        bus.step(&mut cpu);
+        assert_eq!(cpu.idu_addr, Some(0xfe01));
+        assert!(!cpu.mreq);
+        bus.run(&mut cpu, 5);
+        assert_eq!(cpu.idu_addr, Some(0xfeff));
+        assert_eq!(cpu.addr, 0xfeff);
+        assert!(cpu.mreq && cpu.rd);
+        bus.run(&mut cpu, 2);
+        assert_eq!(cpu.idu_addr, Some(0xff00));
+        assert_eq!(cpu.addr, 0xff00);
+        assert!(cpu.mreq && cpu.wr);
+        cpu.reset();
+        assert_eq!(cpu.idu_addr, None);
     }
 
     // -- CB prefix --------------------------------------------------------

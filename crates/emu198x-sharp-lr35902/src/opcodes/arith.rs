@@ -25,8 +25,9 @@ impl Sm83 {
         match self.m_cycle {
             1 => {
                 let pair = (self.opcode >> 4) & 0b11;
-                let value = self.read_reg16_sp(pair).wrapping_add(1);
-                self.write_reg16_sp(pair, value);
+                let address = self.read_reg16_sp(pair);
+                self.idu_addr = Some(address);
+                self.write_reg16_sp(pair, address.wrapping_add(1));
                 self.schedule_internal();
                 self.m_cycle = 2;
             }
@@ -39,8 +40,9 @@ impl Sm83 {
         match self.m_cycle {
             1 => {
                 let pair = (self.opcode >> 4) & 0b11;
-                let value = self.read_reg16_sp(pair).wrapping_sub(1);
-                self.write_reg16_sp(pair, value);
+                let address = self.read_reg16_sp(pair);
+                self.idu_addr = Some(address);
+                self.write_reg16_sp(pair, address.wrapping_sub(1));
                 self.schedule_internal();
                 self.m_cycle = 2;
             }
