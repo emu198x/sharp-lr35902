@@ -104,6 +104,11 @@ pub struct Sm83 {
     /// is idle (e.g. ADD SP, r8's compute step or PUSH's SP-decrement
     /// step).
     pub mreq: bool,
+    /// Address driven by the 16-bit increment/decrement unit in the
+    /// current M-cycle. This signal can be present without a memory strobe.
+    /// Save it alongside the CPU payload when an external device observes it.
+    #[serde(skip)]
+    pub idu_addr: Option<u16>,
 
     /// Asserted on the m-cycle when an interrupt is being serviced.
     /// `int_ack_bit` carries the IF/IE bit number (0..4) that was
@@ -321,6 +326,7 @@ impl Sm83 {
             data_in: 0,
             irq_pending: 0,
             irq_dispatch_mask: 0,
+            idu_addr: None,
         }
     }
 

@@ -25,6 +25,7 @@ impl Sm83 {
             2 => {
                 self.z = self.data_in;
                 let offset = i16::from(self.z as i8);
+                self.idu_addr = Some(self.pc);
                 self.pc = (self.pc as i16).wrapping_add(offset) as u16;
                 self.schedule_internal();
                 self.m_cycle = 3;
@@ -48,6 +49,7 @@ impl Sm83 {
                 if self.condition_met() {
                     let offset = i16::from(self.z as i8);
                     self.pc = (self.pc as i16).wrapping_add(offset) as u16;
+                    self.idu_addr = Some(self.pc);
                     self.schedule_internal();
                     self.m_cycle = 3;
                 } else {
@@ -140,6 +142,7 @@ impl Sm83 {
             }
             3 => {
                 self.w = self.data_in;
+                self.idu_addr = Some(self.sp);
                 self.sp = self.sp.wrapping_sub(1);
                 self.schedule_internal();
                 self.m_cycle = 4;
@@ -178,6 +181,7 @@ impl Sm83 {
             3 => {
                 self.w = self.data_in;
                 if self.condition_met() {
+                    self.idu_addr = Some(self.sp);
                     self.sp = self.sp.wrapping_sub(1);
                     self.schedule_internal();
                     self.m_cycle = 4;
@@ -206,6 +210,7 @@ impl Sm83 {
     pub(super) fn op_ret(&mut self) {
         match self.m_cycle {
             1 => {
+                self.idu_addr = Some(self.sp);
                 self.schedule_read(self.sp);
                 self.sp = self.sp.wrapping_add(1);
                 self.m_cycle = 2;
@@ -239,6 +244,7 @@ impl Sm83 {
             }
             2 => {
                 if self.condition_met() {
+                    self.idu_addr = Some(self.sp);
                     self.schedule_read(self.sp);
                     self.sp = self.sp.wrapping_add(1);
                     self.m_cycle = 3;
@@ -267,6 +273,7 @@ impl Sm83 {
     pub(super) fn op_reti(&mut self) {
         match self.m_cycle {
             1 => {
+                self.idu_addr = Some(self.sp);
                 self.schedule_read(self.sp);
                 self.sp = self.sp.wrapping_add(1);
                 self.m_cycle = 2;
@@ -293,6 +300,7 @@ impl Sm83 {
     pub(super) fn op_rst(&mut self) {
         match self.m_cycle {
             1 => {
+                self.idu_addr = Some(self.sp);
                 self.sp = self.sp.wrapping_sub(1);
                 self.schedule_internal();
                 self.m_cycle = 2;
@@ -318,6 +326,7 @@ impl Sm83 {
     pub(super) fn op_push_rr(&mut self) {
         match self.m_cycle {
             1 => {
+                self.idu_addr = Some(self.sp);
                 self.sp = self.sp.wrapping_sub(1);
                 self.schedule_internal();
                 self.m_cycle = 2;
@@ -345,6 +354,7 @@ impl Sm83 {
     pub(super) fn op_pop_rr(&mut self) {
         match self.m_cycle {
             1 => {
+                self.idu_addr = Some(self.sp);
                 self.schedule_read(self.sp);
                 self.sp = self.sp.wrapping_add(1);
                 self.m_cycle = 2;
