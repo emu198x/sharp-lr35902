@@ -1,14 +1,11 @@
 //! Sharp LR35902 (SM83) CPU — the Game Boy's system-on-chip core.
 //!
 //! M-cycle granular per
-//! [`knowledge/decisions/sm83-abstraction-level.md`](https://github.com/emu198x/emu198x/blob/main/knowledge/decisions/sm83-abstraction-level.md):
+//! [`decisions/sm83-abstraction-level.md`](https://github.com/emu198x/emu198x/blob/main/decisions/sm83-abstraction-level.md):
 //! one [`Sm83::tick`] advances one machine cycle (4 T-cycles). Pin-level
-//! per [`knowledge/decisions/cpu-bus-interface.md`](https://github.com/emu198x/emu198x/blob/main/knowledge/decisions/cpu-bus-interface.md):
+//! per [`decisions/cpu-bus-interface.md`](https://github.com/emu198x/emu198x/blob/main/decisions/cpu-bus-interface.md):
 //! the CPU exposes its bus state as public fields and the machine
 //! performs the read or write between ticks.
-//!
-//! Ported from the Zig reference at `~/Projects/Emu198x-Zig/src/sm83.zig`,
-//! restructured to the pipelined pin-level convention.
 
 mod alu;
 mod cb;
@@ -70,10 +67,11 @@ pub struct Sm83 {
     /// machine decides what STOP means (stop mode, a HALT, or a CGB
     /// speed switch) and clears it.
     pub stopped: bool,
-    /// Set when the CPU executes an opcode we haven't implemented yet
-    /// (originally a Zig-side diagnostic). Real hardware has no
-    /// unimplemented opcodes — this is a porting safety net we'll
-    /// remove once the table is complete.
+    /// Set when the opcode dispatch reaches its default arm, which is
+    /// the SM83's illegal opcodes (`$D3`, `$DB`, `$DD`, `$E3`, `$E4`,
+    /// `$EB`, `$EC`, `$ED`, `$F4`, `$FC`, `$FD`). The CPU skips the
+    /// opcode and fetches the next one; the flag lets a machine or a
+    /// test detect the hit.
     pub diag_unimplemented: bool,
 
     /// HALT-bug latch: when `HALT` is executed with `IME=0` and an

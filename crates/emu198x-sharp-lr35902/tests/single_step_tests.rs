@@ -13,21 +13,21 @@
 //! Run one smoke opcode:
 //!
 //! ```sh
-//! cargo test -p sharp-lr35902 --test single_step_tests run_opcode_00 \
+//! cargo test -p emu198x-sharp-lr35902 --test single_step_tests run_opcode_00 \
 //!   -- --ignored --nocapture
 //! ```
 //!
 //! Run a single opcode by hex:
 //!
 //! ```sh
-//! EMU198X_SM83_OPCODE=cd cargo test -p sharp-lr35902 \
+//! EMU198X_SM83_OPCODE=cd cargo test -p emu198x-sharp-lr35902 \
 //!   --test single_step_tests run_named_opcode -- --ignored --nocapture
 //! ```
 //!
 //! Run the full corpus:
 //!
 //! ```sh
-//! cargo test -p sharp-lr35902 --test single_step_tests run_all \
+//! cargo test -p emu198x-sharp-lr35902 --test single_step_tests run_all \
 //!   -- --ignored --nocapture
 //! ```
 //!
