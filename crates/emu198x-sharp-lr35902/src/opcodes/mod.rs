@@ -1,7 +1,7 @@
 //! Opcode dispatch and the m-cycle walker.
 //!
 //! Pin-level pipelined per
-//! [`knowledge/decisions/cpu-bus-interface.md`](https://github.com/emu198x/emu198x/blob/main/knowledge/decisions/cpu-bus-interface.md):
+//! [`decisions/cpu-bus-interface.md`](https://github.com/emu198x/emu198x/blob/main/decisions/cpu-bus-interface.md):
 //! each m-cycle "consumes" `data_in` populated by the machine after the
 //! previous tick's scheduled read, then schedules the next bus
 //! operation by setting `addr` / `rd` / `wr` / `mreq` (or
@@ -89,8 +89,8 @@ impl Sm83 {
             // The opcode byte that was already read on the bus during
             // the primed fetch is a phantom read inherent to the
             // pipelined model — see
-            // `knowledge/decisions/cpu-bus-interface.md` and
-            // `knowledge/decisions/sm83-abstraction-level.md` for the
+            // `decisions/cpu-bus-interface.md` and
+            // `decisions/sm83-abstraction-level.md` for the
             // accepted pin-level / m-cycle trade-offs.
             if self.ime && self.irq_pending != 0 {
                 self.dispatching = true;
@@ -293,9 +293,9 @@ impl Sm83 {
         self.schedule_opcode_fetch(self.pc);
     }
 
-    /// Mark an opcode we haven't ported yet. Real hardware has no
-    /// unimplemented opcodes; this is a porting safety net so tests
-    /// can detect "we hit an opcode we haven't covered" cleanly.
+    /// Handle an opcode the dispatch table has no entry for (the
+    /// SM83's illegal opcodes): raise `diag_unimplemented` so a machine
+    /// or test can detect the hit, then fetch the next opcode.
     #[inline]
     fn diag_unimplemented_opcode(&mut self) {
         self.diag_unimplemented = true;
@@ -360,7 +360,7 @@ mod tests {
 
     /// Minimal 64 KiB RAM fixture that mediates between CPU pin state
     /// and an in-process backing store. Mirrors the conversion pattern
-    /// in `knowledge/decisions/cpu-bus-interface.md`: between ticks, route
+    /// in `decisions/cpu-bus-interface.md`: between ticks, route
     /// the CPU's pins to / from RAM and populate `data_in`.
     pub(super) struct TestBus {
         pub(super) ram: Vec<u8>,
