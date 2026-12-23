@@ -37,10 +37,16 @@ impl Sm83 {
         // HALT is fetched but PC doesn't advance past it, causing a
         // single-byte re-execution. The latch is consumed on the next
         // opcode boundary.
-        if !self.ime && self.irq_pending != 0 {
-            self.halt_bug = true;
-        } else {
+        if self.irq_pending == 0 {
             self.halt_mode = true;
+        } else if self.ime {
+            // An interrupt was already waiting and this boundary did not
+            // take it, so `EI` came immediately before. The interrupt is
+            // taken next and returns to the HALT, not past it (SameSuite's
+            // `ei_delay_halt`).
+            self.pc = self.pc.wrapping_sub(1);
+        } else {
+            self.halt_bug = true;
         }
         self.finish_instruction();
     }
@@ -161,6 +167,32 @@ mod tests {
     }
 
     // -- HALT and HALT bug ----------------------------------------------
+
+    /// SameSuite `interrupt/ei_delay_halt`.
+    #[test]
+    fn halt_right_after_ei_is_returned_to_when_an_interrupt_was_waiting() {
+        let mut bus = TestBus::new();
+        bus.ram[0x0100] = 0xFB; // EI
+        bus.ram[0x0101] = 0x76; // HALT
+        bus.ram[0x0040] = 0xD9; // RETI
+        let mut cpu = Sm83::new();
+        cpu.reset_post_bootrom();
+        cpu.irq_pending = 0x01;
+
+        bus.step(&mut cpu); // EI
+        bus.step(&mut cpu); // HALT
+        assert!(!cpu.halt_mode);
+        assert!(!cpu.halt_bug);
+        bus.run(&mut cpu, 5);
+        assert_eq!(cpu.pc, 0x0040);
+        assert_eq!(bus.ram[cpu.sp as usize], 0x01, "returns to the HALT");
+
+        cpu.irq_pending = 0;
+        bus.run(&mut cpu, 4); // RETI
+        bus.step(&mut cpu); // HALT again, with nothing waiting
+        assert!(cpu.halt_mode);
+        assert_eq!(cpu.pc, 0x0102);
+    }
 
     #[test]
     fn halt_with_ime_set_dispatches_when_irq_arrives() {
