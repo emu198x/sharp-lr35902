@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.2.1](https://github.com/emu198x/sharp-lr35902/compare/emu198x-sharp-lr35902-v0.2.0...emu198x-sharp-lr35902-v0.2.1) - 2026-12-23
+
+### Fixed
+
+- return to a HALT that follows EI when an interrupt was waiting
+
 ## [0.2.0] - 2026-12-01
 
 ### Added
