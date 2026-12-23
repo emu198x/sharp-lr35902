@@ -22,6 +22,8 @@ chip's bus moves.
   after `EI`. The vector is chosen from the mask latched during the dispatch.
 - **HALT:** the CPU stops until an interrupt is pending, including the HALT
   bug when `IME` is clear and an interrupt is already pending.
+  Straight after `EI`, an interrupt that was already pending returns to the
+  HALT.
 - **STOP:** the CPU raises a `stopped` flag and skips the second byte unless
   an enabled interrupt is pending. The machine decides what STOP means.
 - **Disassembler:** `disassemble` renders one instruction.
@@ -57,6 +59,7 @@ The two integration tests are in
 |---|---|
 | Every opcode, one at a time, with its bus cycles | Adam Tennant's [SM83 single-step test data](https://github.com/adtennant/sm83-test-data), in Tom Harte's format. The tests are ignored unless the corpus is present locally |
 | HALT, STOP, EI and DI | The crate's own unit tests, because the corpus leaves them out |
+| HALT straight after EI | A unit test of what [SameSuite](https://github.com/LIJI32/SameSuite)'s `ei_delay_halt` expects |
 | Disassembler, all 256 opcodes and all 256 CB opcodes | The Isa198x disassembler |
 | Interrupt dispatch, the HALT bug | Unit tests that name no source. Source comments cite SameBoy and Blargg's `cpu_instrs` |
 
